@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ecf0ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eaeef5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a111e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -22,22 +22,22 @@
   Lo memorable es una sola pieza: el "billete" de la pantalla de inicio. Todo lo demás es sobrio.
 */
 :root{
-  --papel:#ecf0ec; --hoja:#fbfcfa; --hoja-2:#f3f6f2; --raya:#d7dfda;
-  --texto:#0e1c1a; --gris:#5a6b67;
-  --tinta:#0f3b36; --tinta-2:#1d5c53; --tinta-suave:#dbe8e1; --billete:#bfdccb;
-  --sello:#b93226; --sello-suave:#f7e2de;
-  --oro:#c88f0c; --oro-vivo:#e3ad2b; --oro-suave:#faefd2;
+  --papel:#eaeef5; --hoja:#fbfcfe; --hoja-2:#f1f4f9; --raya:#d5dde9;
+  --texto:#0c192b; --gris:#566377;
+  --tinta:#0c2a56; --tinta-2:#2160b8; --tinta-suave:#dbe5f6; --billete:#c3d4ef;
+  --sello:#c0322a; --sello-suave:#f8e1df;
+  --oro:#b88207; --oro-vivo:#e8b12c; --oro-suave:#faefd2;
   --wa:#1f8a52;
-  --sobre-tinta:#f4f8f5;
+  --sobre-tinta:#f3f7fd;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --papel:#0c1513; --hoja:#14201d; --hoja-2:#1a2825; --raya:#273733;
-  --texto:#e6eeea; --gris:#93a59f;
-  --tinta:#13453f; --tinta-2:#5fb8a4; --tinta-suave:#1b3430; --billete:#2c5a51;
-  --sello:#ff8a7c; --sello-suave:#3a1d19;
+  --papel:#0a111e; --hoja:#121b2c; --hoja-2:#18233a; --raya:#25314a;
+  --texto:#e4ebf6; --gris:#93a1b7;
+  --tinta:#163a73; --tinta-2:#7eaaf0; --tinta-suave:#1a2b4a; --billete:#2e4a7a;
+  --sello:#ff8a7c; --sello-suave:#3a1d1c;
   --oro:#f0bf4f; --oro-vivo:#f0bf4f; --oro-suave:#3a2e10;
-  --wa:#2fae6b; --sobre-tinta:#eef6f2;
+  --wa:#2fae6b; --sobre-tinta:#eef3fc;
   color-scheme:dark;
 }}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -71,9 +71,9 @@ main{padding:6px 16px 104px;max-width:680px;margin:0 auto}
 .cobro .arriba > :first-child{min-width:0}
 
 /* ---------- El billete ---------- */
-.billete{--billete:#bfdccb;position:relative;overflow:hidden;border-radius:22px;background:var(--tinta);color:var(--sobre-tinta);padding:20px 20px 18px;isolation:isolate}
+.billete{--billete:#c3d4ef;position:relative;overflow:hidden;border-radius:22px;background:var(--tinta);color:var(--sobre-tinta);padding:20px 20px 18px;isolation:isolate}
 .billete .guilloche{position:absolute;inset:0;z-index:-1;opacity:.5}
-.billete .marco{position:absolute;inset:7px;border:1px solid rgba(191,220,203,.28);border-radius:16px;z-index:-1;pointer-events:none}
+.billete .marco{position:absolute;inset:7px;border:1px solid rgba(195,212,239,.3);border-radius:16px;z-index:-1;pointer-events:none}
 .billete .lbl{font-size:15px;color:var(--billete)}
 .billete .monto{font-size:44px;line-height:1.05;font-weight:760;font-stretch:80%;font-variation-settings:"opsz" 96;letter-spacing:-1px;margin:4px 0 14px}
 .billete .monto small{font-size:22px;font-weight:600;margin-right:4px;opacity:.75;letter-spacing:0}
@@ -129,7 +129,7 @@ button.fila:active,.fila.toca:active{background:var(--hoja-2)}
 
 .fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:15;height:56px;padding:0 22px 0 18px;border-radius:18px;
   background:var(--tinta);color:var(--sobre-tinta);font-weight:680;font-size:16px;display:flex;align-items:center;gap:8px;
-  box-shadow:0 8px 22px rgba(15,59,54,.32)}
+  box-shadow:0 8px 22px rgba(12,42,86,.32)}
 
 /* ---------- Navegación inferior ---------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--hoja);border-top:1px solid var(--raya);
@@ -200,7 +200,7 @@ table.cuotas tr.pagada td:not(.est){color:var(--gris)}
 
 /* ---------- Hoja inferior ---------- */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end}
-.sheet .bd{position:absolute;inset:0;background:rgba(6,20,18,.5);animation:fade .18s ease-out}
+.sheet .bd{position:absolute;inset:0;background:rgba(5,12,26,.55);animation:fade .18s ease-out}
 .sheet .panel{position:relative;background:var(--hoja);border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;
   padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .24s cubic-bezier(.2,.8,.2,1)}
 .sheet .grip{width:42px;height:5px;border-radius:5px;background:var(--raya);margin:4px auto 14px}
@@ -318,8 +318,8 @@ const GUILLOCHE = (() => {
     }
     p += `<path d="${d}"/>`;
   }
-  return `<svg class="guilloche" viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#bfdccb" stroke-width=".6" opacity=".55">${p}</g>
-    <g fill="none" stroke="#bfdccb" stroke-width=".7" opacity=".35"><circle cx="350" cy="150" r="70"/><circle cx="350" cy="150" r="56"/><circle cx="350" cy="150" r="42"/></g></svg>`;
+  return `<svg class="guilloche" viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#c3d4ef" stroke-width=".6" opacity=".55">${p}</g>
+    <g fill="none" stroke="#c3d4ef" stroke-width=".7" opacity=".35"><circle cx="350" cy="150" r="70"/><circle cx="350" cy="150" r="56"/><circle cx="350" cy="150" r="42"/></g></svg>`;
 })();
 
 /* ================= Datos ================= */
