@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Busca primero la versión nueva y, si no hay conexión, usa la guardada.
-const CACHE = 'prestamosrd-v5';
+const CACHE = 'prestamosrd-v6';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './fonts/bricolage.woff2'];
 
 self.addEventListener('install', e => {
