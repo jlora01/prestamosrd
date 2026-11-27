@@ -1,6 +1,6 @@
 // Permite abrir la app sin internet. Busca primero la versión nueva y, si no hay conexión, usa la guardada.
-const CACHE = 'prestamosrd-v1';
-const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'prestamosrd-v2';
+const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './fonts/bricolage.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)));

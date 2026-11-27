@@ -3,158 +3,244 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e5a3a">
+<meta name="theme-color" content="#ecf0ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1513" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Préstamos RD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <title>Préstamos RD</title>
 <style>
+@font-face{font-family:"Bricolage";src:url("fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+/*
+  Dirección: la libreta del cobrador y el billete dominicano.
+  Tinta verde de billete sobre papel frío; rojo de sello para atrasos; oro para lo que vence hoy.
+  Lo memorable es una sola pieza: el "billete" de la pantalla de inicio. Todo lo demás es sobrio.
+*/
 :root{
-  --bg:#f2f4f1;--surface:#fff;--surface-2:#f6f8f5;--ink:#16201a;--muted:#5d6b62;--line:#e0e6e1;
-  --brand:#0e5a3a;--brand-ink:#fff;--brand-soft:#e1efe6;--accent:#137a4b;
-  --warn:#8f5400;--warn-soft:#fff0d3;--danger:#b3261e;--danger-soft:#fce7e5;--ok:#146c43;--ok-soft:#dff2e6;
-  --wa:#1a8f4f;--shadow:0 1px 2px rgba(16,24,20,.06),0 3px 10px rgba(16,24,20,.05);--r:14px;color-scheme:light;
+  --papel:#ecf0ec; --hoja:#fbfcfa; --hoja-2:#f3f6f2; --raya:#d7dfda;
+  --texto:#0e1c1a; --gris:#5a6b67;
+  --tinta:#0f3b36; --tinta-2:#1d5c53; --tinta-suave:#dbe8e1; --billete:#bfdccb;
+  --sello:#b93226; --sello-suave:#f7e2de;
+  --oro:#c88f0c; --oro-vivo:#e3ad2b; --oro-suave:#faefd2;
+  --wa:#1f8a52;
+  --sobre-tinta:#f4f8f5;
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0e1411;--surface:#17201b;--surface-2:#1d2722;--ink:#e6ece8;--muted:#9aa8a0;--line:#29352e;
-  --brand:#1f7a50;--brand-ink:#fff;--brand-soft:#1b3226;--accent:#4cc28c;
-  --warn:#f2b860;--warn-soft:#382a10;--danger:#ff8f86;--danger-soft:#3b1b19;--ok:#62d39c;--ok-soft:#163224;
-  --wa:#37c274;--shadow:none;color-scheme:dark;
+  --papel:#0c1513; --hoja:#14201d; --hoja-2:#1a2825; --raya:#273733;
+  --texto:#e6eeea; --gris:#93a59f;
+  --tinta:#13453f; --tinta-2:#5fb8a4; --tinta-suave:#1b3430; --billete:#2c5a51;
+  --sello:#ff8a7c; --sello-suave:#3a1d19;
+  --oro:#f0bf4f; --oro-vivo:#f0bf4f; --oro-suave:#3a2e10;
+  --wa:#2fae6b; --sobre-tinta:#eef6f2;
+  color-scheme:dark;
 }}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;min-height:100vh}
+body{background:var(--papel);color:var(--texto);
+  font:16px/1.45 "Bricolage",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variation-settings:"opsz" 14;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;min-height:100vh}
 body.lock{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.num{font-variant-numeric:tabular-nums}
-
-header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--brand-ink);
-  padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:6px;min-height:56px}
-header.top h1{font-size:18px;font-weight:650;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
-.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:inherit}
-.icon-btn:active{background:rgba(255,255,255,.15)}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;text-align:inherit}
+:focus-visible{outline:2px solid var(--tinta-2);outline-offset:2px;border-radius:8px}
 [hidden]{display:none!important}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cifra{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+.gris{color:var(--gris)}
+.chico{font-size:14px}
 
-main{padding:14px 14px 24px;max-width:720px;margin:0 auto}
-h2{font-size:16px;font-weight:650}
-.muted{color:var(--muted)}.small{font-size:13px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px}
-.link{color:var(--accent);font-weight:600;font-size:14px;padding:6px 4px}
+/* ---------- Barra superior: título grande sobre el papel ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--papel);
+  padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;display:flex;align-items:flex-end;gap:8px}
+header.top .tt{flex:1;min-width:0}
+header.top h1{font-size:28px;line-height:1.1;font-weight:720;font-stretch:88%;font-variation-settings:"opsz" 48;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .sub{font-size:14px;color:var(--gris);margin-top:2px}
+.btn-icono{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--texto);flex:none}
+.btn-icono:active{background:var(--hoja-2)}
+#btnBack{margin-left:-10px;align-self:center}
 
-.hero{background:var(--brand);color:var(--brand-ink);border-radius:var(--r);padding:18px 18px 16px}
-.hero .lbl{font-size:13px;opacity:.85}
-.hero .amt{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:2px 0 6px}
-.hero .sub{font-size:13px;opacity:.9}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.kpi{background:var(--surface);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
-.kpi .lbl{font-size:12.5px;color:var(--muted)}
-.kpi .val{font-size:17px;font-weight:650;margin-top:2px}
-.kpi .val.danger{color:var(--danger)}
+main{padding:6px 16px 104px;max-width:680px;margin:0 auto}
+.valor{white-space:nowrap}
+.cobro .arriba > :first-child{min-width:0}
 
-.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
-.card.tap:active{background:var(--surface-2)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.title{font-weight:650;font-size:15.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.amt{font-weight:650;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.tag.ok{background:var(--ok-soft);color:var(--ok)}
-.tag.warn{background:var(--warn-soft);color:var(--warn)}
-.tag.danger{background:var(--danger-soft);color:var(--danger)}
-.tag.neutral{background:var(--surface-2);color:var(--muted)}
-.bar{height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
-.acts{display:flex;gap:8px;margin-top:12px}
-.acts .btn{flex:1}
+/* ---------- El billete ---------- */
+.billete{--billete:#bfdccb;position:relative;overflow:hidden;border-radius:22px;background:var(--tinta);color:var(--sobre-tinta);padding:20px 20px 18px;isolation:isolate}
+.billete .guilloche{position:absolute;inset:0;z-index:-1;opacity:.5}
+.billete .marco{position:absolute;inset:7px;border:1px solid rgba(191,220,203,.28);border-radius:16px;z-index:-1;pointer-events:none}
+.billete .lbl{font-size:15px;color:var(--billete)}
+.billete .monto{font-size:44px;line-height:1.05;font-weight:760;font-stretch:80%;font-variation-settings:"opsz" 96;letter-spacing:-1px;margin:4px 0 14px}
+.billete .monto small{font-size:22px;font-weight:600;margin-right:4px;opacity:.75;letter-spacing:0}
+.medidor{height:8px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
+.medidor i{display:block;height:100%;background:var(--oro-vivo);border-radius:8px}
+.billete .pie{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:8px;color:var(--billete)}
+.billete .pie b{color:var(--sobre-tinta);font-weight:650}
+.billete .marcas{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.marca{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(255,255,255,.1);color:var(--sobre-tinta)}
+.marca i{width:8px;height:8px;border-radius:50%}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;
-  font-weight:600;font-size:14.5px;background:var(--surface-2);color:var(--ink);white-space:nowrap}
-.btn:active{filter:brightness(.95)}
-.btn.primary{background:var(--brand);color:var(--brand-ink)}
-.btn.wa{background:var(--wa);color:#fff}
-.btn.danger{background:var(--danger-soft);color:var(--danger)}
-.btn.block{width:100%}
-.btn.sm{height:38px;font-size:13.5px;padding:0 10px}
-.btn .ico{width:18px;height:18px}
+/* ---------- Grupos (listas con divisiones, sin tarjetas repetidas) ---------- */
+.grupo{background:var(--hoja);border-radius:18px;border:1px solid var(--raya);overflow:hidden}
+.grupo + .grupo{margin-top:12px}
+.fila{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--raya);width:100%}
+.fila:first-child{border-top:0}
+button.fila:active,.fila.toca:active{background:var(--hoja-2)}
+.fila .crece{flex:1;min-width:0}
+.fila .nombre{font-weight:650;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila .det{font-size:14px;color:var(--gris);display:flex;gap:10px;flex-wrap:wrap;margin-top:1px}
+.fila .valor{font-weight:680;font-size:16.5px;white-space:nowrap}
+.cartera .fila{padding:13px 16px}
+.cartera .fila .crece{color:var(--gris);font-size:15px}
 
-.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:15;height:54px;padding:0 20px;border-radius:18px;
-  background:var(--brand);color:var(--brand-ink);font-weight:650;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(14,90,58,.35)}
+.titulo-sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 10px}
+.titulo-sec h2{font-size:20px;font-weight:720;font-stretch:88%;font-variation-settings:"opsz" 32;letter-spacing:-.2px}
+.enlace{color:var(--tinta-2);font-weight:650;font-size:15px;padding:6px 2px}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+/* ---------- Ruta de cobro ---------- */
+.cobro{position:relative;padding:14px 16px 14px 20px;border-top:1px solid var(--raya)}
+.cobro:first-child{border-top:0}
+.cobro::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--raya)}
+.cobro.atraso::before{background:var(--sello)}
+.cobro.hoy::before{background:var(--oro-vivo)}
+.cobro .arriba{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.cobro .estado{font-size:14px;font-weight:600;margin-top:2px}
+.cobro.atraso .estado{color:var(--sello)}
+.cobro.hoy .estado{color:var(--oro)}
+.cobro.prox .estado{color:var(--gris)}
+.cobro .acciones{display:flex;gap:8px;margin-top:12px}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:13px;
+  font-weight:650;font-size:15.5px;background:var(--hoja);color:var(--texto);border:1px solid var(--raya);white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.tinta{background:var(--tinta);border-color:var(--tinta);color:var(--sobre-tinta)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.peligro{background:transparent;border-color:transparent;color:var(--sello)}
+.btn.ancho{width:100%}
+.btn.cuadrado{width:46px;padding:0}
+.btn.crece{flex:1}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+
+.fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:15;height:56px;padding:0 22px 0 18px;border-radius:18px;
+  background:var(--tinta);color:var(--sobre-tinta);font-weight:680;font-size:16px;display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 22px rgba(15,59,54,.32)}
+
+/* ---------- Navegación inferior ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--hoja);border-top:1px solid var(--raya);
   display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;color:var(--muted);border-radius:12px}
-nav.tabs button.on{color:var(--accent);font-weight:650}
-nav.tabs button.on .ico{stroke-width:2.4}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-size:12.5px;color:var(--gris);font-weight:550}
+nav.tabs .pill{width:56px;height:32px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
+nav.tabs button.on{color:var(--texto);font-weight:700}
+nav.tabs button.on .pill{background:var(--tinta-suave);color:var(--tinta-2)}
+@media (prefers-color-scheme:dark){nav.tabs button.on .pill{color:var(--tinta-2)}}
 
-.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px}
-.search input{flex:1;border:0;background:none;height:44px;font-size:16px;outline:none}
-.chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
-.chip{height:34px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
-.chip.on{background:var(--brand-soft);border-color:transparent;color:var(--accent)}
+/* ---------- Búsqueda y filtros ---------- */
+.buscar{display:flex;align-items:center;gap:10px;background:var(--hoja);border:1px solid var(--raya);border-radius:14px;padding:0 14px;margin-bottom:12px;color:var(--gris)}
+.buscar input{flex:1;border:0;background:none;height:48px;font-size:16px;outline:none;color:var(--texto)}
+.filtros{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filtro{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--raya);background:var(--hoja);font-size:15px;font-weight:600;color:var(--gris);white-space:nowrap}
+.filtro.on{background:var(--tinta);border-color:var(--tinta);color:var(--sobre-tinta)}
 
-.empty{text-align:center;padding:34px 18px;color:var(--muted)}
-.empty h3{color:var(--ink);font-size:16px;margin-bottom:6px}
-.empty .btn{margin-top:14px}
-.banner{display:flex;gap:12px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:14px}
-.banner b{display:block}
+/* ---------- Cuotas en segmentos (cada cuota es un tramo) ---------- */
+.tramos{display:flex;gap:2px;height:10px;margin:12px 0 8px}
+.tramos.denso{gap:0}
+.tramos i{flex:1;border-radius:2px;background:var(--raya)}
+.tramos.denso i{border-radius:0}
+.tramos.denso i:first-child{border-radius:3px 0 0 3px}.tramos.denso i:last-child{border-radius:0 3px 3px 0}
+.tramos i.pagada{background:var(--tinta-2)}
+.tramos i.vencida{background:var(--sello)}
+.tramos i.hoy{background:var(--oro-vivo)}
+.tramos i.parcial{background:repeating-linear-gradient(135deg,var(--tinta-2) 0 3px,var(--raya) 3px 6px)}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--gris)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
-.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:14px}
-.dl dt{color:var(--muted)}.dl dd{text-align:right;font-weight:550}
-.big{font-size:26px;font-weight:700;letter-spacing:-.4px}
+/* ---------- Préstamo ---------- */
+.ficha{background:var(--hoja);border:1px solid var(--raya);border-radius:20px;padding:18px 18px 16px}
+.ficha .quien{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ficha .quien button{font-weight:700;font-size:18px;text-decoration:underline;text-decoration-color:var(--raya);text-underline-offset:4px}
+.ficha .saldo{font-size:40px;line-height:1.05;font-weight:760;font-stretch:80%;font-variation-settings:"opsz" 96;letter-spacing:-.8px;margin-top:10px}
+.ficha .saldo small{font-size:20px;font-weight:600;color:var(--gris);margin-right:4px;letter-spacing:0}
+.ficha .acciones{display:flex;gap:8px;margin-top:16px}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--raya);font-size:15px}
+.datos dt{color:var(--gris)}
+.datos dd{text-align:right;font-weight:600}
+.etiqueta{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;font-size:13.5px;font-weight:650;white-space:nowrap}
+.etiqueta.ok{background:var(--tinta-suave);color:var(--tinta-2)}
+.etiqueta.atraso{background:var(--sello-suave);color:var(--sello)}
+.etiqueta.hoy{background:var(--oro-suave);color:var(--oro)}
+.etiqueta.neutra{background:var(--hoja-2);color:var(--gris)}
 
-table.cuotas{width:100%;border-collapse:collapse;font-size:13.5px}
-table.cuotas th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-table.cuotas td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.cuotas .r{text-align:right}
-.list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.list-item:last-child{border-bottom:0}
-.list-item .grow{flex:1;min-width:0}
-.avatar{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 2px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
-.menu-item:last-child{border-bottom:0}
-.menu-item .ico{color:var(--accent)}
+table.cuotas{width:100%;border-collapse:collapse;font-size:15px}
+table.cuotas th{font-size:13px;color:var(--gris);font-weight:600;text-align:left;padding:10px 6px 8px;border-bottom:1px solid var(--raya)}
+table.cuotas td{padding:11px 6px;border-top:1px solid var(--raya)}
+table.cuotas tr:first-child td{border-top:0}
+table.cuotas .d{text-align:right}
+table.cuotas td.n{color:var(--gris);width:28px}
+table.cuotas tr.pagada td:not(.est){color:var(--gris)}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 
-/* Hoja inferior */
+.vacio{padding:30px 20px;text-align:center;color:var(--gris)}
+.vacio h3{color:var(--texto);font-size:19px;font-weight:700;margin-bottom:6px}
+.vacio .btn{margin-top:16px}
+.aviso{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;border-radius:16px;margin-top:12px;font-size:15px;background:var(--oro-suave);color:var(--texto)}
+.aviso .ico{color:var(--oro)}
+.aviso b{display:block}
+.aviso.instalar{background:var(--tinta-suave);margin:0 0 12px}
+.aviso.instalar .ico{color:var(--tinta-2)}
+
+.avatar{width:42px;height:42px;border-radius:14px;background:var(--tinta-suave);color:var(--tinta-2);display:grid;place-items:center;font-weight:750;font-size:15px;flex:none}
+.avatar.grande{width:56px;height:56px;border-radius:18px;font-size:19px}
+
+/* ---------- Hoja inferior ---------- */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end}
-.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .18s ease-out}
-.sheet .panel{position:relative;background:var(--surface);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;
-  padding:8px 16px calc(16px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
-.sheet .grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 12px}
-.sheet h3{font-size:18px;margin-bottom:12px}
-@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .bd{position:absolute;inset:0;background:rgba(6,20,18,.5);animation:fade .18s ease-out}
+.sheet .panel{position:relative;background:var(--hoja);border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;
+  padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.sheet .grip{width:42px;height:5px;border-radius:5px;background:var(--raya);margin:4px auto 14px}
+.sheet h3{font-size:22px;font-weight:720;font-stretch:88%;letter-spacing:-.2px;margin-bottom:14px}
+@keyframes up{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.sheet .bd,.sheet .panel{animation:none}}
-label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:12px}
-label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;height:46px;padding:0 12px;border-radius:11px;
-  border:1px solid var(--line);background:var(--surface-2);font-size:16px;font-weight:450;color:var(--ink);outline:none}
-label.f textarea{height:72px;padding:10px 12px;resize:none}
-label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--accent)}
-.hint{font-size:12.5px;color:var(--muted);font-weight:450;margin-top:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.check{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:-2px 0 14px}
-.check input{width:20px;height:20px;accent-color:var(--accent)}
-.preview{background:var(--brand-soft);border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:14px}
-.preview .row+.row{margin-top:4px}
-.sheet-actions{display:flex;gap:10px;margin-top:6px}
-.sheet-actions .btn{flex:1}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
-.quick button{height:32px;padding:0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.sheet .bd,.sheet .panel{animation:none}nav.tabs .pill{transition:none}}
+label.campo{display:block;font-size:14px;font-weight:600;color:var(--gris);margin-bottom:14px}
+label.campo input,label.campo select,label.campo textarea{display:block;width:100%;margin-top:6px;height:50px;padding:0 14px;border-radius:13px;
+  border:1px solid var(--raya);background:var(--papel);font-size:17px;font-weight:500;color:var(--texto);outline:none;-webkit-appearance:none;appearance:none}
+label.campo select{background-image:linear-gradient(45deg,transparent 50%,var(--gris) 50%),linear-gradient(135deg,var(--gris) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 22px,calc(100% - 14px) 22px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+label.campo textarea{height:80px;padding:12px 14px;resize:none}
+label.campo input:focus,label.campo select:focus,label.campo textarea:focus{border-color:var(--tinta-2);background:var(--hoja)}
+label.campo input.grande{height:60px;font-size:26px;font-weight:700}
+.ayuda{font-size:13.5px;color:var(--gris);font-weight:450;margin-top:6px;line-height:1.4}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:10px;font-size:16px;margin:-4px 0 16px}
+.check input{width:22px;height:22px;accent-color:var(--tinta-2)}
+.calculo{background:var(--papel);border-radius:16px;padding:14px 16px;margin:2px 0 16px;font-size:15px;border:1px dashed var(--raya)}
+.calculo .l{display:flex;justify-content:space-between;gap:12px}
+.calculo .l + .l{margin-top:6px}
+.calculo .l b{font-weight:700}
+.calculo .total{border-top:1px solid var(--raya);margin-top:10px;padding-top:10px;font-size:17px}
+.acciones-hoja{display:flex;gap:10px;margin-top:8px}
+.acciones-hoja .btn{flex:1}
+.acciones-hoja.col{flex-direction:column}
+.rapidos{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 16px}
+.rapidos button{height:36px;padding:0 14px;border-radius:999px;background:var(--papel);border:1px solid var(--raya);font-size:14.5px;font-weight:600}
 
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
-  background:#1d2621;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;
+  background:var(--tinta);color:var(--sobre-tinta);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;z-index:60;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <button class="icon-btn" id="btnBack" data-action="back" aria-label="Atrás" hidden></button>
-  <h1 id="title">Préstamos RD</h1>
+  <button class="btn-icono" id="btnBack" data-action="back" aria-label="Atrás" hidden></button>
+  <div class="tt"><h1 id="title">Préstamos RD</h1><div class="sub" id="subtitle"></div></div>
 </header>
 <main id="view"></main>
 <nav class="tabs" id="tabs"></nav>
@@ -172,7 +258,10 @@ const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); retu
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtNum = n => Number(n || 0).toLocaleString('es-DO', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = n => 'RD$ ' + fmtNum(n);
+const moneyH = n => '<small>RD$</small>' + fmtNum(n);
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS_L = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 
 function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function hoy(){ return ymd(new Date()); }
@@ -187,16 +276,22 @@ function addMonths(s, n){
 function diffDays(a, b){ return Math.round((parseF(b) - parseF(a)) / 86400000); }
 function fecha(s){ if(!s) return ''; const d = parseF(s); return d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear(); }
 function fechaC(s){ if(!s) return ''; const d = parseF(s); return d.getDate() + ' ' + MESES[d.getMonth()]; }
+function fechaLarga(s){ const d = parseF(s); return DIAS_L[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES_L[d.getMonth()]; }
+function cuando(s){
+  const n = diffDays(hoy(), s);
+  if(n === 0) return 'hoy'; if(n === 1) return 'mañana'; if(n > 1 && n < 7) return 'el ' + DIAS_L[parseF(s).getDay()];
+  return 'el ' + fechaC(s);
+}
 const dias = n => n === 1 ? '1 día' : n + ' días';
 function telWa(t){ let d = String(t || '').replace(/\D/g, ''); if(d.length === 10) d = '1' + d; return d; }
 function iniciales(n){ return String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || '?'; }
 
 const ICONS = {
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
-  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
-  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  ruta:'<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  libreta:'<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M9 3v18M12 8h4M12 12h4"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.6 3.5 5.2"/>',
-  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  ajustes:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
   chat:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
@@ -207,11 +302,25 @@ const ICONS = {
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   down:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
-  store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
   doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-  alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>'
+  alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>'
 };
 const ico = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+/* Líneas onduladas de billete (guilloche), dibujadas una sola vez. */
+const GUILLOCHE = (() => {
+  let p = '';
+  for(let k = 0; k < 14; k++){
+    let d = '';
+    for(let x = 0; x <= 400; x += 8){
+      const y = 20 + k * 13 + Math.sin(x / 26 + k * .55) * 9 + Math.sin(x / 9 + k) * 1.6;
+      d += (x ? 'L' : 'M') + x + ' ' + y.toFixed(1);
+    }
+    p += `<path d="${d}"/>`;
+  }
+  return `<svg class="guilloche" viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#bfdccb" stroke-width=".6" opacity=".55">${p}</g>
+    <g fill="none" stroke="#bfdccb" stroke-width=".7" opacity=".35"><circle cx="350" cy="150" r="70"/><circle cx="350" cy="150" r="56"/><circle cx="350" cy="150" r="42"/></g></svg>`;
+})();
 
 /* ================= Datos ================= */
 const KEY = 'prestamosrd.db.v1';
@@ -314,15 +423,20 @@ function calc(p){
     capitalPend: r2(capitalPend), interesCobrado: r2(interesCobrado), vencido: r2(vencido),
     atraso, pagadas, proxima, siguiente, saldado: balance <= 0.004};
 }
-function estadoTag(k){
-  if(k.saldado) return '<span class="tag ok">Saldado</span>';
-  if(k.atraso > 0) return '<span class="tag danger">' + dias(k.atraso) + ' de atraso</span>';
-  if(k.vencido > 0) return '<span class="tag warn">Cobrar hoy</span>';
-  return '<span class="tag neutral">Al día</span>';
+function etiqueta(k){
+  if(k.saldado) return '<span class="etiqueta ok">Saldado</span>';
+  if(k.atraso > 0) return '<span class="etiqueta atraso">' + dias(k.atraso) + ' de atraso</span>';
+  if(k.vencido > 0) return '<span class="etiqueta hoy">Cobrar hoy</span>';
+  return '<span class="etiqueta neutra">Al día</span>';
+}
+function tramos(k){
+  const denso = k.cuotas.length > 36;
+  return `<div class="tramos ${denso ? 'denso' : ''}" role="img" aria-label="${k.pagadas} de ${k.cuotas.length} cuotas pagadas">` +
+    k.cuotas.map(c => `<i class="${c.estado}"></i>`).join('') + '</div>';
 }
 function stats(){
   const t = hoy(), mes = t.slice(0, 7);
-  const s = {porCobrar:0, capitalCalle:0, ganancia:0, hoy:0, mes:0, activos:0, atrasados:0, vencidoHoy:0};
+  const s = {porCobrar:0, capitalCalle:0, ganancia:0, hoy:0, mes:0, activos:0, atrasados:0, vencenHoy:0, vencidoHoy:0};
   for(const p of db.prestamos){
     const k = calc(p);
     s.ganancia += k.interesCobrado + k.mora;
@@ -333,7 +447,7 @@ function stats(){
     }
     if(k.saldado) continue;
     s.activos++; s.porCobrar += k.balance; s.capitalCalle += k.capitalPend; s.vencidoHoy += k.vencido;
-    if(k.atraso > 0) s.atrasados++;
+    if(k.atraso > 0) s.atrasados++; else if(k.vencido > 0) s.vencenHoy++;
   }
   return s;
 }
@@ -381,11 +495,11 @@ function recordatorioTexto(p){
   else if(k.vencido > 0) linea = 'Le recordamos que hoy vence su pago de *' + money(k.vencido) + '*.';
   else if(k.proxima) linea = 'Le recordamos que su próximo pago de *' + money(k.proxima.pend) + '* vence el ' + fecha(k.proxima.fecha) + '.';
   else linea = 'Gracias por estar al día.';
-  return 'Hola ' + nombre + ', le saluda ' + negocio() + '.\n\n' + linea + '\nPréstamo #' + p.id + ' · Balance pendiente: ' + money(k.balance) + '\n\n¡Gracias!';
+  return 'Hola ' + nombre + ', le saluda ' + negocio() + '.\n\n' + linea + '\nPréstamo #' + p.id + ', balance pendiente: ' + money(k.balance) + '\n\n¡Gracias!';
 }
 function estadoCuentaTexto(p){
   const k = calc(p);
-  const L = ['*' + negocio() + '*', '*ESTADO DE CUENTA*', 'Cliente: ' + nombreDe(p), 'Préstamo #' + p.id + ' · ' + FREQ[p.frecuencia] + ' · ' + TIPO[p.tipo],
+  const L = ['*' + negocio() + '*', '*ESTADO DE CUENTA*', 'Cliente: ' + nombreDe(p), 'Préstamo #' + p.id + ', ' + FREQ[p.frecuencia].toLowerCase() + ', ' + TIPO[p.tipo].toLowerCase(),
     'Fecha: ' + fecha(hoy()), '',
     'Capital prestado: ' + money(p.capital), 'Total a pagar: ' + money(k.total), 'Pagado: ' + money(k.pagado),
     '*Balance pendiente: ' + money(k.balance) + '*', '', 'Cuotas:'];
@@ -394,7 +508,7 @@ function estadoCuentaTexto(p){
   return L.join('\n');
 }
 
-/* ================= Funciones nativas (Capacitor) ================= */
+/* ================= Funciones nativas (Capacitor) y web ================= */
 const Cap = window.Capacitor;
 const nativo = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
 const _plug = {};
@@ -434,7 +548,7 @@ async function exportar(){
   a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
   marcarRespaldo();
 }
-function marcarRespaldo(){ db.config.ultimoRespaldo = hoy(); guardar(); render(); toast('Respaldo creado'); }
+function marcarRespaldo(){ db.config.ultimoRespaldo = hoy(); guardar(); render(); toast('Copia de seguridad creada'); }
 
 /* ================= Navegación ================= */
 const ui = {stack: [{tab: 'inicio'}], qC: '', qP: '', filtroP: 'activos', cobrosVista: 'hoy', detTab: 'cuotas'};
@@ -446,72 +560,86 @@ function atras(){ if(ui.stack.length > 1){ ui.stack.pop(); render(); scrollTo(0,
 /* ================= Vistas ================= */
 function avisoInstalar(){
   if(nativo || instalada || !esIOS) return '';
-  return `<div class="banner" style="margin:0 0 12px;background:var(--brand-soft);color:var(--accent)">${ico('down')}
-    <span><b>Instálala en tu iPhone</b>Toca el botón <b style="display:inline">Compartir</b> de Safari (el cuadro con la flecha) y elige <b style="display:inline">"Agregar a pantalla de inicio"</b>.</span></div>`;
+  return `<div class="aviso instalar">${ico('down')}<span><b>Instálala en tu iPhone</b>
+    En Safari toca Compartir (el cuadro con la flecha) y elige "Agregar a pantalla de inicio".</span></div>`;
 }
 function vInicio(){
-  if(!db.clientes.length) return {t: 'Préstamos RD', h: avisoInstalar() + `
-    <div class="card empty">
-      <h3>Bienvenido a Préstamos RD</h3>
-      <p>Registra a tu primer cliente y luego crea su préstamo. Todo se guarda en este teléfono.</p>
-      <button class="btn primary" data-action="nuevoCliente">${ico('plus')} Registrar cliente</button>
-    </div>`};
+  const sub = fechaLarga(hoy());
+  if(!db.clientes.length) return {t: negocio(), s: sub, h: avisoInstalar() + `
+    <section class="billete">${GUILLOCHE}<div class="marco"></div>
+      <div class="lbl">Bienvenido</div>
+      <div class="monto" style="font-size:32px">Tu libreta de cobros</div>
+      <p style="color:var(--billete);margin-bottom:16px">Registra a tu primer cliente y luego crea su préstamo. Todo se guarda en este teléfono.</p>
+      <button class="btn" style="background:var(--sobre-tinta);color:var(--tinta);border-color:transparent" data-action="nuevoCliente">${ico('plus')} Registrar cliente</button>
+    </section>`};
   const s = stats(), {hoyL} = listaCobros();
+  const meta = s.vencidoHoy + s.hoy;
+  const pct = meta > 0 ? Math.min(100, s.hoy / meta * 100) : (s.hoy > 0 ? 100 : 0);
   const ult = db.config.ultimoRespaldo;
   const pideResp = db.prestamos.length && (!ult || diffDays(ult, hoy()) >= 7);
-  return {t: negocio(), h: avisoInstalar() + `
-    <section class="hero">
-      <div class="lbl">Por cobrar</div>
-      <div class="amt num">${money(s.porCobrar)}</div>
-      <div class="sub num">Capital en la calle: ${money(s.capitalCalle)}</div>
+  const mes = MESES_L[new Date().getMonth()];
+  return {t: negocio(), s: sub, h: avisoInstalar() + `
+    <section class="billete">${GUILLOCHE}<div class="marco"></div>
+      <div class="lbl">Para cobrar hoy</div>
+      <div class="monto cifra">${moneyH(s.vencidoHoy)}</div>
+      <div class="medidor"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="pie cifra"><span>Cobrado hoy <b>${money(s.hoy)}</b></span><span>${Math.round(pct)}%</span></div>
+      ${s.atrasados || s.vencenHoy ? `<div class="marcas">
+        ${s.atrasados ? `<span class="marca"><i style="background:#ff8a7c"></i>${s.atrasados} con atraso</span>` : ''}
+        ${s.vencenHoy ? `<span class="marca"><i style="background:var(--oro-vivo)"></i>${s.vencenHoy} vencen hoy</span>` : ''}
+      </div>` : ''}
     </section>
-    <div class="grid2">
-      <div class="kpi"><div class="lbl">Cobrado hoy</div><div class="val num">${money(s.hoy)}</div></div>
-      <div class="kpi"><div class="lbl">Cobrado este mes</div><div class="val num">${money(s.mes)}</div></div>
-      <div class="kpi"><div class="lbl">Ganancia cobrada</div><div class="val num">${money(s.ganancia)}</div></div>
-      <div class="kpi"><div class="lbl">Préstamos activos</div><div class="val num">${s.activos}${s.atrasados ? ` <span class="small" style="color:var(--danger)">· ${s.atrasados} atrasados</span>` : ''}</div></div>
+    ${pideResp ? `<button class="aviso" data-action="exportar">${ico('alert')}<span><b>Haz una copia de seguridad</b>${ult ? 'La última fue el ' + fecha(ult) + '.' : 'Todavía no has guardado ninguna.'} Toca aquí para crearla.</span></button>` : ''}
+    <div class="titulo-sec"><h2>Tu cartera</h2></div>
+    <div class="grupo cartera cifra">
+      <div class="fila"><span class="crece">Por cobrar</span><span class="valor">${money(s.porCobrar)}</span></div>
+      <div class="fila"><span class="crece">Capital en la calle</span><span class="valor">${money(s.capitalCalle)}</span></div>
+      <div class="fila"><span class="crece">Ganancia cobrada</span><span class="valor">${money(s.ganancia)}</span></div>
+      <div class="fila"><span class="crece">Cobrado en ${mes}</span><span class="valor">${money(s.mes)}</span></div>
+      <button class="fila" data-action="tab" data-tab="prestamos"><span class="crece">Préstamos activos</span><span class="valor">${s.activos}</span><span class="gris">${ico('chev')}</span></button>
     </div>
-    ${pideResp ? `<button class="banner" data-action="exportar" style="width:100%;text-align:left">${ico('alert')}<span><b>Haz una copia de seguridad</b>${ult ? 'La última fue el ' + fecha(ult) : 'Aún no has guardado ninguna'}. Toca aquí.</span></button>` : ''}
-    <div class="section-head"><h2>Para cobrar hoy ${hoyL.length ? '· ' + money(s.vencidoHoy) : ''}</h2><button class="link" data-action="tab" data-tab="cobros">Ver ruta</button></div>
-    ${hoyL.length ? hoyL.slice(0, 5).map(itemCobro).join('') : '<div class="card empty" style="padding:22px">No hay cobros pendientes para hoy.</div>'}
+    <div class="titulo-sec"><h2>Ruta de hoy</h2>${hoyL.length > 4 ? '<button class="enlace" data-action="tab" data-tab="cobros">Ver los ' + hoyL.length + '</button>' : ''}</div>
+    ${hoyL.length ? '<div class="grupo">' + hoyL.slice(0, 4).map(x => itemCobro(x, 'hoy')).join('') + '</div>' : '<div class="grupo vacio">No tienes cobros pendientes para hoy.</div>'}
     <button class="fab" data-action="nuevoPrestamo">${ico('plus')} Préstamo</button>`};
 }
-function itemCobro({p, k}, i, arr, modo){
+function itemCobro({p, k}, modo){
   const c = cliente(p.clienteId) || {};
   const prox = modo === 'prox';
   const monto = prox ? k.siguiente.pend : k.vencido;
-  const tag = prox ? `<span class="tag neutral">${fechaC(k.siguiente.fecha)}</span>` : (k.atraso > 0 ? `<span class="tag danger">${dias(k.atraso)} de atraso</span>` : '<span class="tag warn">Vence hoy</span>');
-  return `<div class="card tap" data-action="verPrestamo" data-id="${p.id}">
-    <div class="row"><div class="title">${esc(c.nombre)}</div><div class="amt num">${money(monto)}</div></div>
-    <div class="row small muted" style="margin-top:4px"><span>Préstamo #${p.id} · ${FREQ[p.frecuencia]} · balance ${money(k.balance)}</span>${tag}</div>
-    <div class="acts">
-      <button class="btn sm primary" data-action="cobrar" data-id="${p.id}">${ico('dollar')} Cobrar</button>
-      <button class="btn sm wa" data-action="recordar" data-id="${p.id}">${ico('chat')} Avisar</button>
-      ${c.telefono ? `<button class="btn sm" data-action="llamar" data-id="${c.id}" aria-label="Llamar">${ico('phone')}</button>` : ''}
+  const clase = prox ? 'prox' : (k.atraso > 0 ? 'atraso' : 'hoy');
+  const estado = prox ? 'Vence ' + cuando(k.siguiente.fecha) : (k.atraso > 0 ? dias(k.atraso) + ' de atraso' : 'Vence hoy');
+  return `<div class="cobro ${clase} toca" data-action="verPrestamo" data-id="${p.id}">
+    <div class="arriba"><div class="nombre" style="font-weight:680;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.nombre)}</div><div class="valor cifra" style="font-weight:720;font-size:18px">${money(monto)}</div></div>
+    <div class="arriba"><span class="estado">${estado}</span><span class="chico gris cifra">Debe ${money(k.balance)}</span></div>
+    <div class="acciones">
+      <button class="btn tinta crece" data-action="cobrar" data-id="${p.id}">${ico('dollar')} Cobrar</button>
+      <button class="btn cuadrado" style="color:var(--wa)" data-action="recordar" data-id="${p.id}" aria-label="Enviar aviso por WhatsApp">${ico('chat')}</button>
+      ${c.telefono ? `<button class="btn cuadrado" data-action="llamar" data-id="${c.id}" aria-label="Llamar">${ico('phone')}</button>` : ''}
     </div></div>`;
 }
 function vCobros(){
   const {hoyL, prox} = listaCobros();
   const v = ui.cobrosVista, lista = v === 'hoy' ? hoyL : prox;
   const total = lista.reduce((s, x) => s + (v === 'hoy' ? x.k.vencido : x.k.siguiente.pend), 0);
-  return {t: 'Ruta de cobro', h: `
-    <div class="chips">
-      <button class="chip ${v === 'hoy' ? 'on' : ''}" data-action="cobrosVista" data-v="hoy">Hoy y atrasados (${hoyL.length})</button>
-      <button class="chip ${v === 'prox' ? 'on' : ''}" data-action="cobrosVista" data-v="prox">Próximos 7 días (${prox.length})</button>
+  const sub = lista.length ? (lista.length === 1 ? '1 cliente' : lista.length + ' clientes') + ', ' + money(total) : fechaLarga(hoy());
+  return {t: 'Ruta de cobro', s: sub, h: `
+    <div class="filtros">
+      <button class="filtro ${v === 'hoy' ? 'on' : ''}" data-action="cobrosVista" data-v="hoy">Hoy y atrasados (${hoyL.length})</button>
+      <button class="filtro ${v === 'prox' ? 'on' : ''}" data-action="cobrosVista" data-v="prox">Esta semana (${prox.length})</button>
     </div>
-    ${lista.length ? `<div class="row small muted" style="margin:0 2px 10px"><span>${lista.length} ${lista.length === 1 ? 'cliente' : 'clientes'}</span><span class="num">Total: <b style="color:var(--ink)">${money(total)}</b></span></div>` +
-      lista.map((x, i, a) => itemCobro(x, i, a, v)).join('')
-      : `<div class="card empty"><h3>${v === 'hoy' ? 'Todo al día' : 'Nada en los próximos días'}</h3><p>${v === 'hoy' ? 'No hay cuotas vencidas ni que venzan hoy.' : 'No hay cuotas que venzan esta semana.'}</p></div>`}`};
+    ${lista.length ? '<div class="grupo">' + lista.map(x => itemCobro(x, v)).join('') + '</div>'
+      : `<div class="grupo vacio"><h3>${v === 'hoy' ? 'Todo al día' : 'Semana tranquila'}</h3><p>${v === 'hoy' ? 'Nadie tiene cuotas vencidas ni que venzan hoy.' : 'Ninguna cuota vence en los próximos 7 días.'}</p></div>`}`};
 }
-function cardPrestamo(p){
+function filaPrestamo(p){
   const k = calc(p);
-  const pct = k.total ? Math.min(100, k.pagado / k.total * 100) : 0;
-  return `<div class="card tap" data-action="verPrestamo" data-id="${p.id}">
-    <div class="row"><div class="title">${esc(nombreDe(p))}</div>${estadoTag(k)}</div>
-    <div class="row small muted" style="margin-top:4px"><span>#${p.id} · ${money(p.capital)} · ${FREQ[p.frecuencia]}</span><span class="amt num" style="color:var(--ink)">${money(k.balance)}</span></div>
-    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-    <div class="small muted">${k.pagadas} de ${p.cuotas.length} cuotas pagadas${k.proxima ? ' · próxima: ' + fechaC(k.proxima.fecha) : ''}</div>
-  </div>`;
+  return `<div class="fila toca" style="display:block" data-action="verPrestamo" data-id="${p.id}">
+    <div class="arriba" style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+      <div class="nombre">${esc(nombreDe(p))}</div>${etiqueta(k)}</div>
+    ${tramos(k)}
+    <div style="display:flex;justify-content:space-between;gap:12px" class="chico cifra">
+      <span class="gris">${money(p.capital)} ${FREQ[p.frecuencia].toLowerCase()}, ${k.pagadas}/${p.cuotas.length} cuotas</span>
+      <span style="font-weight:680">${k.saldado ? 'Pagado' : 'Debe ' + money(k.balance)}</span>
+    </div></div>`;
 }
 function listaPrestamos(){
   const q = ui.qP.trim().toLowerCase(), f = ui.filtroP;
@@ -522,14 +650,17 @@ function listaPrestamos(){
     if(f === 'saldados' && !k.saldado) return false;
     return !q || nombreDe(p).toLowerCase().includes(q) || String(p.id) === q.replace('#', '');
   });
-  return items.length ? items.map(cardPrestamo).join('') : '<div class="empty">No hay préstamos en esta lista.</div>';
+  if(!items.length) return db.prestamos.length ? '<div class="grupo vacio">No hay préstamos en esta lista.</div>'
+    : `<div class="grupo vacio"><h3>Sin préstamos</h3><p>Crea el primero y la app calcula las cuotas por ti.</p><button class="btn tinta" data-action="nuevoPrestamo">${ico('plus')} Nuevo préstamo</button></div>`;
+  return '<div class="grupo">' + items.map(filaPrestamo).join('') + '</div>';
 }
 function vPrestamos(){
   const f = ui.filtroP;
-  const chip = (v, t) => `<button class="chip ${f === v ? 'on' : ''}" data-action="filtroP" data-v="${v}">${t}</button>`;
-  return {t: 'Préstamos', h: `
-    <div class="search">${ico('search')}<input data-search="qP" value="${esc(ui.qP)}" placeholder="Buscar por cliente o número" autocomplete="off"></div>
-    <div class="chips">${chip('activos', 'Activos')}${chip('atrasados', 'Atrasados')}${chip('saldados', 'Saldados')}${chip('todos', 'Todos')}</div>
+  const chip = (v, t) => `<button class="filtro ${f === v ? 'on' : ''}" data-action="filtroP" data-v="${v}">${t}</button>`;
+  const act = db.prestamos.filter(p => !calc(p).saldado).length;
+  return {t: 'Préstamos', s: act === 1 ? '1 activo' : act + ' activos', h: `
+    <div class="buscar">${ico('search')}<input data-search="qP" value="${esc(ui.qP)}" placeholder="Buscar por cliente o número" autocomplete="off" aria-label="Buscar préstamo"></div>
+    <div class="filtros">${chip('activos', 'Activos')}${chip('atrasados', 'Con atraso')}${chip('saldados', 'Saldados')}${chip('todos', 'Todos')}</div>
     <div id="lista">${listaPrestamos()}</div>
     <button class="fab" data-action="nuevoPrestamo">${ico('plus')} Préstamo</button>`};
 }
@@ -537,114 +668,108 @@ function listaClientes(){
   const q = ui.qC.trim().toLowerCase();
   const items = db.clientes.slice().sort((a, b) => a.nombre.localeCompare(b.nombre))
     .filter(c => !q || c.nombre.toLowerCase().includes(q) || (c.telefono || '').includes(q) || (c.cedula || '').includes(q));
-  if(!items.length) return db.clientes.length ? '<div class="empty">Ningún cliente coincide.</div>'
-    : `<div class="card empty"><h3>Sin clientes</h3><p>Agrega tu primer cliente para empezar.</p><button class="btn primary" data-action="nuevoCliente">${ico('plus')} Nuevo cliente</button></div>`;
-  return '<div class="card" style="padding:2px 14px">' + items.map(c => {
+  if(!items.length) return db.clientes.length ? '<div class="grupo vacio">Ningún cliente coincide con la búsqueda.</div>'
+    : `<div class="grupo vacio"><h3>Sin clientes</h3><p>Agrega a tu primer cliente para empezar.</p><button class="btn tinta" data-action="nuevoCliente">${ico('plus')} Nuevo cliente</button></div>`;
+  return '<div class="grupo">' + items.map(c => {
     const ps = db.prestamos.filter(p => p.clienteId === c.id).map(calc).filter(k => !k.saldado);
     const bal = ps.reduce((s, k) => s + k.balance, 0), atr = ps.some(k => k.atraso > 0);
-    return `<div class="list-item tap" data-action="verCliente" data-id="${c.id}">
+    return `<button class="fila" data-action="verCliente" data-id="${c.id}">
       <div class="avatar">${esc(iniciales(c.nombre))}</div>
-      <div class="grow"><div class="title">${esc(c.nombre)}</div><div class="small muted">${esc(c.telefono || 'Sin teléfono')}${ps.length ? ' · ' + ps.length + (ps.length === 1 ? ' préstamo' : ' préstamos') : ''}</div></div>
-      ${ps.length ? `<div class="amt num small" style="color:${atr ? 'var(--danger)' : 'var(--ink)'}">${money(bal)}</div>` : ''}
-    </div>`;
+      <div class="crece"><div class="nombre">${esc(c.nombre)}</div><div class="det">${esc(c.telefono || 'Sin teléfono')}</div></div>
+      ${ps.length ? `<div class="valor cifra chico" style="color:${atr ? 'var(--sello)' : 'var(--texto)'}">${money(bal)}</div>` : '<span class="chico gris">Sin deuda</span>'}
+    </button>`;
   }).join('') + '</div>';
 }
 function vClientes(){
-  return {t: 'Clientes', h: `
-    <div class="search">${ico('search')}<input data-search="qC" value="${esc(ui.qC)}" placeholder="Buscar nombre, teléfono o cédula" autocomplete="off"></div>
+  return {t: 'Clientes', s: db.clientes.length === 1 ? '1 cliente' : db.clientes.length + ' clientes', h: `
+    <div class="buscar">${ico('search')}<input data-search="qC" value="${esc(ui.qC)}" placeholder="Nombre, teléfono o cédula" autocomplete="off" aria-label="Buscar cliente"></div>
     <div id="lista">${listaClientes()}</div>
     <button class="fab" data-action="nuevoCliente">${ico('plus')} Cliente</button>`};
 }
 function vMas(){
   const ult = db.config.ultimoRespaldo;
-  return {t: 'Más opciones', h: `
-    <div class="card">
-      <h2 style="margin-bottom:10px">Datos del negocio</h2>
-      <p class="small muted" style="margin-bottom:12px">Aparecen en los recibos y mensajes de WhatsApp.</p>
+  const pagos = db.prestamos.reduce((s, p) => s + p.pagos.length, 0);
+  return {t: 'Ajustes', s: 'Préstamos RD, versión 1.1', h: `
+    <div class="titulo-sec" style="margin-top:8px"><h2>Tu negocio</h2></div>
+    <div class="grupo" style="padding:16px">
+      <p class="chico gris" style="margin-bottom:14px">Este nombre y teléfono salen en los recibos y avisos de WhatsApp.</p>
       <form data-form="negocio">
-        <label class="f">Nombre del negocio<input name="negocio" value="${esc(db.config.negocio)}" maxlength="60" required></label>
-        <label class="f">Teléfono del negocio (opcional)<input name="telefono" type="tel" value="${esc(db.config.telefono)}" maxlength="25"></label>
-        <button class="btn primary block">Guardar</button>
+        <label class="campo">Nombre del negocio<input name="negocio" value="${esc(db.config.negocio)}" maxlength="60" required></label>
+        <label class="campo">Teléfono (opcional)<input name="telefono" type="tel" value="${esc(db.config.telefono)}" maxlength="25"></label>
+        <button class="btn tinta ancho">Guardar cambios</button>
       </form>
     </div>
-    <div class="card" style="padding:4px 14px">
-      <button class="menu-item" data-action="exportar">${ico('up')}<span class="grow"><b>Crear copia de seguridad</b><br><span class="small muted">${ult ? 'Última: ' + fecha(ult) : 'Nunca'} · envíala a tu correo o Drive</span></span></button>
-      <button class="menu-item" data-action="importar">${ico('down')}<span class="grow"><b>Restaurar copia de seguridad</b><br><span class="small muted">Reemplaza los datos actuales</span></span></button>
+    <div class="titulo-sec"><h2>Copia de seguridad</h2></div>
+    <div class="grupo">
+      <button class="fila" data-action="exportar"><span style="color:var(--tinta-2)">${ico('up')}</span><span class="crece"><span class="nombre" style="display:block">Crear copia</span><span class="det">${ult ? 'La última fue el ' + fecha(ult) : 'Todavía no has creado ninguna'}</span></span><span class="gris">${ico('chev')}</span></button>
+      <button class="fila" data-action="importar"><span style="color:var(--tinta-2)">${ico('down')}</span><span class="crece"><span class="nombre" style="display:block">Restaurar una copia</span><span class="det">Reemplaza lo que hay en este teléfono</span></span><span class="gris">${ico('chev')}</span></button>
     </div>
-    <div class="card small muted">
-      ${db.clientes.length} clientes · ${db.prestamos.length} préstamos · ${db.prestamos.reduce((s, p) => s + p.pagos.length, 0)} pagos registrados<br>
-      Los datos se guardan solo en este teléfono. Si desinstalas la app se borran: haz copias de seguridad.<br>Préstamos RD · versión 1.0
-    </div>
-    <button class="btn danger block" data-action="borrarTodo">${ico('trash')} Borrar todos los datos</button>`};
+    <p class="chico gris" style="margin:14px 4px 0">Tienes ${db.clientes.length} clientes, ${db.prestamos.length} préstamos y ${pagos} pagos guardados solo en este teléfono. Si desinstalas la app se borran, así que envía la copia a tu correo o a Drive.</p>
+    <button class="btn peligro ancho" style="margin-top:18px" data-action="borrarTodo">${ico('trash')} Borrar todos los datos</button>`};
 }
 function vCliente(id){
   const c = cliente(id); if(!c) return null;
   const ps = db.prestamos.filter(p => p.clienteId === id).reverse();
-  return {t: c.nombre, h: `
-    <div class="card">
-      <div class="row" style="justify-content:flex-start;gap:12px">
-        <div class="avatar" style="width:48px;height:48px">${esc(iniciales(c.nombre))}</div>
-        <div style="min-width:0"><div class="title" style="font-size:17px">${esc(c.nombre)}</div><div class="small muted">Cliente desde ${fecha(c.creado)}</div></div>
+  return {t: c.nombre, s: 'Cliente desde el ' + fecha(c.creado), h: `
+    <div class="ficha">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="avatar grande">${esc(iniciales(c.nombre))}</div>
+        <div style="min-width:0"><div style="font-weight:700;font-size:19px">${esc(c.telefono || 'Sin teléfono')}</div><div class="chico gris">${c.cedula ? 'Cédula ' + esc(c.cedula) : 'Sin cédula registrada'}</div></div>
       </div>
-      <dl class="dl">
-        <dt>Teléfono</dt><dd>${esc(c.telefono || '—')}</dd>
-        <dt>Cédula</dt><dd>${esc(c.cedula || '—')}</dd>
-        <dt>Dirección</dt><dd>${esc(c.direccion || '—')}</dd>
-        ${c.nota ? `<dt>Referencia</dt><dd>${esc(c.nota)}</dd>` : ''}
-      </dl>
-      <div class="acts">
-        ${c.telefono ? `<button class="btn sm wa" data-action="waCliente" data-id="${c.id}">${ico('chat')} WhatsApp</button><button class="btn sm" data-action="llamar" data-id="${c.id}">${ico('phone')} Llamar</button>` : ''}
-        <button class="btn sm" data-action="editarCliente" data-id="${c.id}">${ico('edit')} Editar</button>
+      ${c.direccion || c.nota ? `<dl class="datos">${c.direccion ? `<dt>Dirección</dt><dd>${esc(c.direccion)}</dd>` : ''}${c.nota ? `<dt>Referencia</dt><dd>${esc(c.nota)}</dd>` : ''}</dl>` : ''}
+      <div class="acciones">
+        ${c.telefono ? `<button class="btn wa crece" data-action="waCliente" data-id="${c.id}">${ico('chat')} WhatsApp</button><button class="btn cuadrado" data-action="llamar" data-id="${c.id}" aria-label="Llamar">${ico('phone')}</button>` : ''}
+        <button class="btn ${c.telefono ? 'cuadrado' : 'crece'}" data-action="editarCliente" data-id="${c.id}" aria-label="Editar cliente">${ico('edit')}${c.telefono ? '' : ' Editar'}</button>
       </div>
     </div>
-    <div class="section-head"><h2>Préstamos</h2><button class="link" data-action="nuevoPrestamo" data-cliente="${c.id}">+ Nuevo préstamo</button></div>
-    ${ps.length ? ps.map(cardPrestamo).join('') : '<div class="card empty" style="padding:22px">Este cliente no tiene préstamos.</div>'}
-    <button class="btn danger block" style="margin-top:14px" data-action="borrarCliente" data-id="${c.id}">${ico('trash')} Eliminar cliente</button>`};
+    <div class="titulo-sec"><h2>Préstamos</h2><button class="enlace" data-action="nuevoPrestamo" data-cliente="${c.id}">Nuevo préstamo</button></div>
+    ${ps.length ? '<div class="grupo">' + ps.map(filaPrestamo).join('') + '</div>' : '<div class="grupo vacio">Este cliente todavía no tiene préstamos.</div>'}
+    <button class="btn peligro ancho" style="margin-top:18px" data-action="borrarCliente" data-id="${c.id}">${ico('trash')} Eliminar cliente</button>`};
 }
 function vPrestamo(id){
   const p = prestamo(id); if(!p) return null;
   const k = calc(p), c = cliente(p.clienteId) || {};
-  const pct = k.total ? Math.min(100, k.pagado / k.total * 100) : 0;
   const ultima = p.cuotas[p.cuotas.length - 1];
-  const tabs = `<div class="chips" style="margin-top:16px">
-      <button class="chip ${ui.detTab === 'cuotas' ? 'on' : ''}" data-action="detTab" data-v="cuotas">Cuotas (${p.cuotas.length})</button>
-      <button class="chip ${ui.detTab === 'pagos' ? 'on' : ''}" data-action="detTab" data-v="pagos">Pagos (${p.pagos.length})</button></div>`;
-  const ESTADO = {pagada:['ok', 'Pagada'], vencida:['danger', 'Vencida'], hoy:['warn', 'Hoy'], parcial:['warn', 'Abonada'], pendiente:['neutral', 'Pendiente']};
-  const cuotasH = `<div class="card" style="padding:6px 10px"><table class="cuotas num"><thead><tr><th>#</th><th>Fecha</th><th class="r">Cuota</th><th class="r">Pagado</th><th class="r">Estado</th></tr></thead><tbody>` +
-    k.cuotas.map(q => `<tr><td>${q.n}</td><td>${fechaC(q.fecha)}</td><td class="r">${fmtNum(q.monto)}</td><td class="r">${q.pagado ? fmtNum(q.pagado) : '—'}</td><td class="r"><span class="tag ${ESTADO[q.estado][0]}">${ESTADO[q.estado][1]}</span></td></tr>`).join('') +
+  const ESTADO = {pagada:['var(--tinta-2)', 'Pagada'], vencida:['var(--sello)', 'Vencida'], hoy:['var(--oro-vivo)', 'Hoy'], parcial:['var(--oro)', 'Abonada'], pendiente:['var(--raya)', 'Pendiente']};
+  const cuotasH = `<div class="grupo" style="padding:0 10px"><table class="cuotas cifra"><thead><tr><th>#</th><th>Fecha</th><th class="d">Cuota</th><th class="d">Estado</th></tr></thead><tbody>` +
+    k.cuotas.map(q => `<tr class="${q.estado}"><td class="n">${q.n}</td><td>${fechaC(q.fecha)}</td><td class="d">${fmtNum(q.monto)}${q.estado !== 'pagada' && q.pagado > 0 ? `<div class="chico gris">resta ${fmtNum(q.pend)}</div>` : ''}</td>
+      <td class="d est"><span class="punto" style="background:${ESTADO[q.estado][0]}"></span>${ESTADO[q.estado][1]}</td></tr>`).join('') +
     '</tbody></table></div>';
-  const pagosH = p.pagos.length ? '<div class="card" style="padding:2px 14px">' + p.pagos.slice().reverse().map(x => `
-    <div class="list-item">
-      <div class="grow"><div class="title num">${money(x.monto)}${x.mora ? ` <span class="small muted">+ mora ${money(x.mora)}</span>` : ''}</div>
-      <div class="small muted">Recibo ${String(x.id).padStart(5, '0')} · ${fecha(x.fecha)} ${x.hora || ''} · ${esc(x.metodo)}${x.nota ? ' · ' + esc(x.nota) : ''}</div></div>
-      <button class="btn sm wa" data-action="reciboWa" data-id="${p.id}" data-pago="${x.id}" aria-label="Enviar recibo">${ico('chat')}</button>
-      <button class="btn sm" data-action="anularPago" data-id="${p.id}" data-pago="${x.id}" aria-label="Anular pago">${ico('trash')}</button>
-    </div>`).join('') + '</div>' : '<div class="card empty" style="padding:22px">Aún no hay pagos registrados.</div>';
-  return {t: 'Préstamo #' + p.id, h: `
-    <div class="card">
-      <div class="row"><button class="title" style="text-align:left" data-action="verCliente" data-id="${c.id}">${esc(c.nombre || '(cliente borrado)')}</button>${estadoTag(k)}</div>
-      <div class="small muted" style="margin-top:8px">Balance pendiente</div>
-      <div class="big num">${money(k.balance)}</div>
-      <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="small muted">${k.pagadas} de ${p.cuotas.length} cuotas · pagado ${money(k.pagado)}${k.vencido > 0 ? ` · <b style="color:var(--danger)">vencido ${money(k.vencido)}</b>` : ''}</div>
-      <dl class="dl num">
-        <dt>Capital prestado</dt><dd>${money(p.capital)}</dd>
-        <dt>Interés</dt><dd>${p.tasa}% ${FREQ[p.frecuencia].toLowerCase()} · ${money(k.interesTotal)}</dd>
+  const pagosH = p.pagos.length ? '<div class="grupo">' + p.pagos.slice().reverse().map(x => `
+    <div class="fila">
+      <div class="crece"><div class="nombre cifra">${money(x.monto)}${x.mora ? ` <span class="chico gris" style="font-weight:500">más ${money(x.mora)} de mora</span>` : ''}</div>
+      <div class="det"><span>${fecha(x.fecha)} ${x.hora || ''}</span><span>${esc(x.metodo)}</span><span>Recibo ${String(x.id).padStart(5, '0')}</span>${x.nota ? `<span>${esc(x.nota)}</span>` : ''}</div></div>
+      <button class="btn cuadrado" style="color:var(--wa)" data-action="reciboWa" data-id="${p.id}" data-pago="${x.id}" aria-label="Enviar recibo por WhatsApp">${ico('chat')}</button>
+      <button class="btn cuadrado" style="color:var(--sello)" data-action="anularPago" data-id="${p.id}" data-pago="${x.id}" aria-label="Anular pago">${ico('trash')}</button>
+    </div>`).join('') + '</div>' : '<div class="grupo vacio">Todavía no hay pagos registrados.</div>';
+  return {t: 'Préstamo #' + p.id, s: FREQ[p.frecuencia] + ', ' + TIPO[p.tipo].toLowerCase(), h: `
+    <div class="ficha">
+      <div class="quien"><button data-action="verCliente" data-id="${c.id}">${esc(c.nombre || '(cliente borrado)')}</button>${etiqueta(k)}</div>
+      <div class="saldo cifra">${moneyH(k.balance)}</div>
+      <div class="chico gris">${k.saldado ? 'Préstamo pagado completo' : 'Le falta por pagar' + (k.vencido > 0 ? `, de eso <b style="color:var(--sello)">${money(k.vencido)}</b> ya venció` : '')}</div>
+      ${tramos(k)}
+      <div class="leyenda"><span><i style="background:var(--tinta-2)"></i>${k.pagadas} pagadas</span>${k.cuotas.some(q => q.estado === 'vencida') ? '<span><i style="background:var(--sello)"></i>vencidas</span>' : ''}<span><i style="background:var(--raya)"></i>${p.cuotas.length - k.pagadas} por pagar</span></div>
+      <div class="acciones">
+        ${k.saldado ? '' : `<button class="btn tinta crece" data-action="cobrar" data-id="${p.id}">${ico('dollar')} Cobrar</button>`}
+        ${k.saldado ? '' : `<button class="btn cuadrado" style="color:var(--wa)" data-action="recordar" data-id="${p.id}" aria-label="Enviar aviso por WhatsApp">${ico('chat')}</button>`}
+        <button class="btn ${k.saldado ? 'crece' : 'cuadrado'}" data-action="estadoCuenta" data-id="${p.id}" aria-label="Enviar estado de cuenta">${ico('doc')}${k.saldado ? ' Enviar estado de cuenta' : ''}</button>
+      </div>
+      <dl class="datos cifra">
+        <dt>Prestado</dt><dd>${money(p.capital)}</dd>
+        <dt>Interés ${p.tasa}% por cuota</dt><dd>${money(k.interesTotal)}</dd>
         <dt>Total a pagar</dt><dd>${money(k.total)}</dd>
-        <dt>Modalidad</dt><dd>${TIPO[p.tipo]}</dd>
-        <dt>Fechas</dt><dd>${fecha(p.inicio)} → ${fecha(ultima.fecha)}</dd>
+        <dt>Ya pagó</dt><dd>${money(k.pagado)}</dd>
         ${k.mora ? `<dt>Mora cobrada</dt><dd>${money(k.mora)}</dd>` : ''}
+        <dt>Desde</dt><dd>${fecha(p.inicio)}</dd>
+        <dt>Hasta</dt><dd>${fecha(ultima.fecha)}</dd>
         ${p.nota ? `<dt>Nota</dt><dd>${esc(p.nota)}</dd>` : ''}
       </dl>
-      <div class="acts">
-        ${k.saldado ? '' : `<button class="btn primary" data-action="cobrar" data-id="${p.id}">${ico('dollar')} Cobrar</button>`}
-        ${k.saldado ? '' : `<button class="btn wa" data-action="recordar" data-id="${p.id}">${ico('chat')} Avisar</button>`}
-        <button class="btn" data-action="estadoCuenta" data-id="${p.id}" aria-label="Estado de cuenta">${ico('doc')}${k.saldado ? ' Estado de cuenta' : ''}</button>
-      </div>
     </div>
-    ${tabs}
+    <div class="filtros" style="margin-top:20px">
+      <button class="filtro ${ui.detTab === 'cuotas' ? 'on' : ''}" data-action="detTab" data-v="cuotas">Cuotas (${p.cuotas.length})</button>
+      <button class="filtro ${ui.detTab === 'pagos' ? 'on' : ''}" data-action="detTab" data-v="pagos">Pagos (${p.pagos.length})</button></div>
     ${ui.detTab === 'cuotas' ? cuotasH : pagosH}
-    <button class="btn danger block" style="margin-top:14px" data-action="borrarPrestamo" data-id="${p.id}">${ico('trash')} Eliminar préstamo</button>`};
+    <button class="btn peligro ancho" style="margin-top:18px" data-action="borrarPrestamo" data-id="${p.id}">${ico('trash')} Eliminar préstamo</button>`};
 }
 
 function render(){
@@ -656,29 +781,33 @@ function render(){
   if(!v){ ui.stack.pop(); return render(); }
   $('#view').innerHTML = v.h;
   $('#title').textContent = v.t;
+  $('#subtitle').textContent = v.s || '';
   $('#btnBack').hidden = ui.stack.length <= 1;
   const tab = ui.stack[0].tab;
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('#tabs button').forEach(b => {
+    const on = b.dataset.tab === tab; b.classList.toggle('on', on);
+    if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
 }
 
 /* ================= Hoja inferior (formularios) ================= */
 let onConfirm = null;
 function abrirSheet(html){ $('#panel').innerHTML = '<div class="grip"></div>' + html; $('#sheet').hidden = false; document.body.classList.add('lock'); $('#panel').scrollTop = 0; }
 function cerrarSheet(){ $('#sheet').hidden = true; document.body.classList.remove('lock'); onConfirm = null; }
-function confirmar(titulo, texto, boton, fn, extra){
+function confirmar(titulo, texto, boton, fn, extra, seguro){
   onConfirm = fn;
-  abrirSheet(`<h3>${esc(titulo)}</h3><p class="muted" style="margin-bottom:16px">${esc(texto)}</p>${extra || ''}
-    <div class="sheet-actions"><button class="btn" data-action="closeSheet">Cancelar</button><button class="btn danger" data-action="confirmOk">${esc(boton)}</button></div>`);
+  abrirSheet(`<h3>${esc(titulo)}</h3><p class="gris" style="margin-bottom:18px">${esc(texto)}</p>${extra || ''}
+    <div class="acciones-hoja"><button class="btn" data-action="closeSheet">Cancelar</button><button class="btn ${seguro ? 'tinta' : ''}" style="${seguro ? '' : 'background:var(--sello);border-color:var(--sello);color:#fff'}" data-action="confirmOk">${esc(boton)}</button></div>`);
 }
 function formCliente(c, siguiente){
   abrirSheet(`<form data-form="cliente" data-id="${c ? c.id : ''}" data-next="${siguiente || ''}">
     <h3>${c ? 'Editar cliente' : 'Nuevo cliente'}</h3>
-    <label class="f">Nombre completo<input name="nombre" required maxlength="80" value="${esc(c && c.nombre)}" autocomplete="off"></label>
-    <label class="f">Teléfono / WhatsApp<input name="telefono" type="tel" inputmode="tel" maxlength="25" placeholder="809-555-0000" value="${esc(c && c.telefono)}"></label>
-    <label class="f">Cédula<input name="cedula" maxlength="25" inputmode="numeric" value="${esc(c && c.cedula)}"></label>
-    <label class="f">Dirección / sector<input name="direccion" maxlength="120" value="${esc(c && c.direccion)}"></label>
-    <label class="f">Referencia o garantía<textarea name="nota" maxlength="300">${esc(c && c.nota)}</textarea></label>
-    <div class="sheet-actions"><button type="button" class="btn" data-action="closeSheet">Cancelar</button><button class="btn primary">Guardar</button></div>
+    <label class="campo">Nombre completo<input name="nombre" required maxlength="80" value="${esc(c && c.nombre)}" autocomplete="off"></label>
+    <label class="campo">Teléfono o WhatsApp<input name="telefono" type="tel" inputmode="tel" maxlength="25" placeholder="809 555 0000" value="${esc(c && c.telefono)}"></label>
+    <label class="campo">Cédula<input name="cedula" maxlength="25" inputmode="numeric" value="${esc(c && c.cedula)}"></label>
+    <label class="campo">Dirección o sector<input name="direccion" maxlength="120" value="${esc(c && c.direccion)}"></label>
+    <label class="campo">Referencia o garantía<textarea name="nota" maxlength="300">${esc(c && c.nota)}</textarea></label>
+    <div class="acciones-hoja"><button type="button" class="btn" data-action="closeSheet">Cancelar</button><button class="btn tinta">${c ? 'Guardar cambios' : 'Guardar cliente'}</button></div>
   </form>`);
 }
 function formPrestamo(clienteId){
@@ -687,25 +816,25 @@ function formPrestamo(clienteId){
     .map(c => `<option value="${c.id}" ${c.id === clienteId ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
   abrirSheet(`<form data-form="prestamo">
     <h3>Nuevo préstamo</h3>
-    <label class="f">Cliente<select name="clienteId" required>${clienteId ? '' : '<option value="">Elige un cliente…</option>'}${ops}</select></label>
-    <label class="f">Monto a prestar (RD$)<input name="capital" type="number" inputmode="decimal" step="any" min="1" placeholder="10000" required></label>
-    <div class="two">
-      <label class="f">Frecuencia<select name="frecuencia"><option value="diario">Diario</option><option value="semanal" selected>Semanal</option><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option></select></label>
-      <label class="f">Nº de cuotas<input name="n" type="number" inputmode="numeric" min="1" max="1000" step="1" value="10" required></label>
+    <label class="campo">Cliente<select name="clienteId" required>${clienteId ? '' : '<option value="">Elige un cliente</option>'}${ops}</select></label>
+    <label class="campo">Cuánto le prestas (RD$)<input class="grande cifra" name="capital" type="number" inputmode="decimal" step="any" min="1" placeholder="10,000" required></label>
+    <div class="dos">
+      <label class="campo">Cobras cada<select name="frecuencia"><option value="diario">Día</option><option value="semanal" selected>Semana</option><option value="quincenal">Quincena</option><option value="mensual">Mes</option></select></label>
+      <label class="campo">Cuántas cuotas<input name="n" type="number" inputmode="numeric" min="1" max="1000" step="1" value="10" required></label>
     </div>
-    <div class="two">
-      <label class="f">Interés por cuota (%)<input name="tasa" type="number" inputmode="decimal" step="any" min="0" max="100" value="10" required></label>
-      <label class="f">Primer día<input name="inicio" type="date" value="${hoy()}" required></label>
+    <div class="dos">
+      <label class="campo">Interés por cuota (%)<input name="tasa" type="number" inputmode="decimal" step="any" min="0" max="100" value="10" required></label>
+      <label class="campo">Fecha del préstamo<input name="inicio" type="date" value="${hoy()}" required></label>
     </div>
-    <label class="f">Modalidad<select name="tipo">
-      <option value="fijo">Interés fijo (sobre el capital inicial)</option>
-      <option value="frances">Cuota fija (francés, sobre saldo)</option>
-      <option value="interes">Solo interés (capital al final)</option></select>
-      <div class="hint" id="tipoHint"></div></label>
+    <label class="campo">Forma de calcular el interés<select name="tipo">
+      <option value="fijo">Interés fijo sobre lo prestado</option>
+      <option value="frances">Cuota fija sobre lo que debe</option>
+      <option value="interes">Solo interés, capital al final</option></select>
+      <div class="ayuda" id="tipoHint"></div></label>
     <label class="check" id="rowDom" hidden><input type="checkbox" name="saltarDomingo" checked> No cobrar los domingos</label>
-    <div class="preview num" id="preview"></div>
-    <label class="f">Nota (opcional)<input name="nota" maxlength="200" placeholder="Ej.: garantía, propósito…"></label>
-    <div class="sheet-actions"><button type="button" class="btn" data-action="closeSheet">Cancelar</button><button class="btn primary">Crear préstamo</button></div>
+    <div class="calculo cifra" id="preview"></div>
+    <label class="campo">Nota (opcional)<input name="nota" maxlength="200" placeholder="Garantía, propósito, etc."></label>
+    <div class="acciones-hoja"><button type="button" class="btn" data-action="closeSheet">Cancelar</button><button class="btn tinta">Crear préstamo</button></div>
   </form>`);
   vistaPrevia($('form[data-form="prestamo"]'));
 }
@@ -714,10 +843,10 @@ function leerPrestamo(f){
   const capital = r2(num(v.capital)), tasa = num(v.tasa), n = Math.floor(num(v.n));
   const o = {clienteId: Number(v.clienteId), capital, tasa, n, tipo: v.tipo, frecuencia: v.frecuencia,
     inicio: v.inicio, saltarDomingo: v.frecuencia === 'diario' && !!v.saltarDomingo, nota: (v.nota || '').trim()};
-  if(!(capital > 0)) o.error = 'Escribe el monto a prestar';
-  else if(!(n >= 1 && n <= 1000)) o.error = 'El número de cuotas debe estar entre 1 y 1000';
+  if(!(capital > 0)) o.error = 'Escribe cuánto le prestas';
+  else if(!(n >= 1 && n <= 1000)) o.error = 'Las cuotas deben ser entre 1 y 1000';
   else if(!(tasa >= 0 && tasa <= 100)) o.error = 'El interés debe estar entre 0 y 100%';
-  else if(!/^\d{4}-\d{2}-\d{2}$/.test(o.inicio || '')) o.error = 'Elige la fecha de inicio';
+  else if(!/^\d{4}-\d{2}-\d{2}$/.test(o.inicio || '')) o.error = 'Elige la fecha del préstamo';
   if(o.error) return o;
   const tabla = generarTabla(capital, tasa, n, o.tipo);
   const fechas = calcFechas(o.inicio, o.frecuencia, n, o.saltarDomingo);
@@ -728,44 +857,47 @@ function vistaPrevia(f){
   const fr = f.elements.frecuencia.value, tipo = f.elements.tipo.value;
   $('#rowDom').hidden = fr !== 'diario';
   $('#tipoHint').textContent = {
-    fijo: 'Cada cuota paga una parte igual del capital más el mismo interés. Es lo más usado en préstamos de calle.',
-    frances: 'Todas las cuotas son iguales; el interés se calcula sobre lo que aún se debe.',
-    interes: 'El cliente paga solo el interés en cada cuota y devuelve el capital completo en la última.'}[tipo];
+    fijo: 'Cada cuota paga una parte igual de lo prestado más el mismo interés. Es la forma más común en préstamos de calle.',
+    frances: 'Todas las cuotas son iguales y el interés se calcula sobre lo que todavía debe.',
+    interes: 'Paga solo el interés en cada cuota y devuelve lo prestado completo en la última.'}[tipo];
   const o = leerPrestamo(f), box = $('#preview');
-  if(o.error){ box.innerHTML = '<span class="muted">Completa los datos para ver el cálculo.</span>'; return; }
+  if(o.error){ box.innerHTML = '<span class="gris">Escribe el monto para ver las cuotas.</span>'; return; }
   const total = o.cuotas.reduce((s, c) => s + c.monto, 0);
   const c1 = o.cuotas[0], cl = o.cuotas[o.cuotas.length - 1];
-  const cuotaTxt = tipo === 'interes' && o.n > 1 ? `${money(c1.monto)} <span class="muted small">(última ${money(cl.monto)})</span>` : money(c1.monto);
+  const cada = {diario:'diaria', semanal:'semanal', quincenal:'quincenal', mensual:'mensual'}[fr];
+  const cuotaTxt = tipo === 'interes' && o.n > 1 ? `${money(c1.monto)}` : money(c1.monto);
   box.innerHTML = `
-    <div class="row"><span>Cuota ${FREQ[fr].toLowerCase()}</span><b>${cuotaTxt}</b></div>
-    <div class="row"><span>Interés total (ganancia)</span><b>${money(total - o.capital)}</b></div>
-    <div class="row"><span>Total a cobrar</span><b>${money(total)}</b></div>
-    <div class="row"><span>Primera / última cuota</span><b>${fechaC(c1.fecha)} → ${fecha(cl.fecha)}</b></div>`;
+    <div class="l"><span>Cuota ${cada}</span><b>${cuotaTxt}</b></div>
+    ${tipo === 'interes' && o.n > 1 ? `<div class="l"><span>Última cuota</span><b>${money(cl.monto)}</b></div>` : ''}
+    <div class="l"><span>Primera cuota</span><b>${fechaC(c1.fecha)}</b></div>
+    <div class="l"><span>Última cuota</span><b>${fecha(cl.fecha)}</b></div>
+    <div class="l total"><span>Te devuelve</span><b>${money(total)}</b></div>
+    <div class="l"><span>Tu ganancia</span><b style="color:var(--tinta-2)">${money(total - o.capital)}</b></div>`;
 }
 function formCobro(p){
   const k = calc(p);
   const sugerido = k.vencido > 0 ? k.vencido : (k.proxima ? k.proxima.pend : 0);
   abrirSheet(`<form data-form="cobro" data-id="${p.id}">
-    <h3>Cobrar · ${esc(nombreDe(p))}</h3>
-    <div class="preview num">
-      <div class="row"><span>Balance pendiente</span><b>${money(k.balance)}</b></div>
-      ${k.vencido > 0 ? `<div class="row"><span>Vencido${k.atraso ? ' (' + dias(k.atraso) + ')' : ' hoy'}</span><b style="color:var(--danger)">${money(k.vencido)}</b></div>` : ''}
-      ${k.proxima ? `<div class="row"><span>Cuota #${k.proxima.n} (${fechaC(k.proxima.fecha)})</span><b>${money(k.proxima.pend)}</b></div>` : ''}
+    <h3>Cobrar a ${esc(nombreDe(p))}</h3>
+    <div class="calculo cifra">
+      ${k.vencido > 0 ? `<div class="l"><span>${k.atraso ? 'Vencido (' + dias(k.atraso) + ')' : 'Vence hoy'}</span><b style="color:${k.atraso ? 'var(--sello)' : 'var(--oro)'}">${money(k.vencido)}</b></div>` : ''}
+      ${k.proxima ? `<div class="l"><span>Cuota ${k.proxima.n} de ${p.cuotas.length}, ${fechaC(k.proxima.fecha)}</span><b>${money(k.proxima.pend)}</b></div>` : ''}
+      <div class="l total"><span>Debe en total</span><b>${money(k.balance)}</b></div>
     </div>
-    <label class="f">Monto que paga (RD$)<input name="monto" type="number" inputmode="decimal" step="any" min="0" value="${sugerido ? r2(sugerido) : ''}" required></label>
-    <div class="quick">
-      ${k.vencido > 0 ? `<button type="button" data-action="setMonto" data-v="${k.vencido}">Vencido</button>` : ''}
-      ${k.proxima ? `<button type="button" data-action="setMonto" data-v="${k.proxima.pend}">1 cuota</button>` : ''}
+    <label class="campo">Cuánto paga (RD$)<input class="grande cifra" name="monto" type="number" inputmode="decimal" step="any" min="0" value="${sugerido ? r2(sugerido) : ''}" required></label>
+    <div class="rapidos">
+      ${k.vencido > 0 ? `<button type="button" data-action="setMonto" data-v="${k.vencido}">Lo vencido</button>` : ''}
+      ${k.proxima ? `<button type="button" data-action="setMonto" data-v="${k.proxima.pend}">Una cuota</button>` : ''}
       <button type="button" data-action="setMonto" data-v="${k.balance}">Saldar todo</button>
     </div>
-    <div class="two">
-      <label class="f">Mora / recargo<input name="mora" type="number" inputmode="decimal" step="any" min="0" value="0"></label>
-      <label class="f">Forma de pago<select name="metodo"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option></select></label>
+    <div class="dos">
+      <label class="campo">Mora o recargo<input name="mora" type="number" inputmode="decimal" step="any" min="0" value="0"></label>
+      <label class="campo">Forma de pago<select name="metodo"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option></select></label>
     </div>
-    <label class="f">Nota (opcional)<input name="nota" maxlength="120"></label>
-    <div class="sheet-actions" style="flex-direction:column">
-      <button class="btn wa block" name="accion" value="wa">${ico('chat')} Guardar y enviar recibo</button>
-      <button class="btn primary block" name="accion" value="solo">Solo guardar</button>
+    <label class="campo">Nota (opcional)<input name="nota" maxlength="120"></label>
+    <div class="acciones-hoja col">
+      <button class="btn wa ancho" name="accion" value="wa">${ico('chat')} Guardar y enviar recibo</button>
+      <button class="btn ancho" name="accion" value="solo">Guardar sin enviar</button>
     </div>
   </form>`);
 }
@@ -795,30 +927,30 @@ const actions = {
   importar(){ $('#fileImport').click(); },
   anularPago(d){
     const p = prestamo(+d.id), x = p.pagos.find(y => y.id === +d.pago);
-    confirmar('Anular pago', 'Se eliminará el pago de ' + money(x.monto) + ' del ' + fecha(x.fecha) + ' y el balance volverá a subir.', 'Anular pago', () => {
+    confirmar('Anular pago', 'Se quitará el pago de ' + money(x.monto) + ' del ' + fecha(x.fecha) + ' y esa cantidad volverá a la deuda.', 'Anular pago', () => {
       p.pagos = p.pagos.filter(y => y !== x); guardar(); render(); toast('Pago anulado');
     });
   },
   borrarPrestamo(d){
     const p = prestamo(+d.id);
-    confirmar('Eliminar préstamo #' + p.id, 'Se borrará el préstamo de ' + nombreDe(p) + ' con todos sus pagos. Esto no se puede deshacer.', 'Eliminar', () => {
+    confirmar('Eliminar préstamo #' + p.id, 'Se borrará el préstamo de ' + nombreDe(p) + ' con todos sus pagos. No se puede deshacer.', 'Eliminar préstamo', () => {
       db.prestamos = db.prestamos.filter(y => y !== p); guardar(); atras(); toast('Préstamo eliminado');
     });
   },
   borrarCliente(d){
     const c = cliente(+d.id);
     if(db.prestamos.some(p => p.clienteId === c.id)){ toast('Primero elimina los préstamos de este cliente'); return; }
-    confirmar('Eliminar cliente', 'Se borrará a ' + c.nombre + '.', 'Eliminar', () => {
+    confirmar('Eliminar cliente', 'Se borrará a ' + c.nombre + ' de tu lista.', 'Eliminar cliente', () => {
       db.clientes = db.clientes.filter(y => y !== c); guardar(); atras(); toast('Cliente eliminado');
     });
   },
   borrarTodo(){
-    confirmar('Borrar todos los datos', 'Se eliminarán todos los clientes, préstamos y pagos de este teléfono. Haz antes una copia de seguridad.', 'Borrar todo', () => {
+    confirmar('Borrar todos los datos', 'Se borrarán todos los clientes, préstamos y pagos de este teléfono. Crea antes una copia de seguridad.', 'Borrar todo', () => {
       const i = $('#confirmTxt');
       if(i.value.trim().toUpperCase() !== 'BORRAR'){ toast('Escribe BORRAR para confirmar'); return false; }
       const cfg = db.config; db = nuevoDB(); db.config.negocio = cfg.negocio; db.config.telefono = cfg.telefono;
       guardar(); ui.stack = [{tab: 'inicio'}]; render(); toast('Datos borrados');
-    }, '<label class="f">Escribe BORRAR para confirmar<input id="confirmTxt" autocomplete="off"></label>');
+    }, '<label class="campo">Escribe BORRAR para confirmar<input id="confirmTxt" autocomplete="off"></label>');
   }
 };
 
@@ -826,9 +958,9 @@ const forms = {
   cliente(f){
     const v = Object.fromEntries(new FormData(f));
     const d = {nombre: v.nombre.trim().replace(/\s+/g, ' '), telefono: v.telefono.trim(), cedula: v.cedula.trim(), direccion: v.direccion.trim(), nota: v.nota.trim()};
-    if(!d.nombre) return toast('Escribe el nombre');
+    if(!d.nombre) return toast('Escribe el nombre del cliente');
     const id = Number(f.dataset.id);
-    if(id){ Object.assign(cliente(id), d); guardar(); cerrarSheet(); render(); toast('Cliente actualizado'); return; }
+    if(id){ Object.assign(cliente(id), d); guardar(); cerrarSheet(); render(); toast('Cambios guardados'); return; }
     const c = {id: ++db.seq.cliente, ...d, creado: hoy()};
     db.clientes.push(c); guardar(); cerrarSheet();
     if(f.dataset.next === 'prestamo') formPrestamo(c.id); else ir({view: 'cliente', id: c.id});
@@ -847,18 +979,18 @@ const forms = {
     const p = prestamo(+f.dataset.id), k = calc(p), v = Object.fromEntries(new FormData(f));
     const monto = r2(num(v.monto)), mora = r2(num(v.mora));
     if(monto < 0 || mora < 0) return toast('Los montos no pueden ser negativos');
-    if(!(monto > 0) && !(mora > 0)) return toast('Escribe el monto que paga');
-    if(monto > k.balance + 0.004) return toast('El monto supera el balance (' + money(k.balance) + ')');
+    if(!(monto > 0) && !(mora > 0)) return toast('Escribe cuánto paga');
+    if(monto > k.balance + 0.004) return toast('Eso es más de lo que debe (' + money(k.balance) + ')');
     const a = new Date();
     const pago = {id: ++db.seq.recibo, fecha: hoy(), hora: pad(a.getHours()) + ':' + pad(a.getMinutes()), monto, mora, metodo: v.metodo || 'Efectivo', nota: (v.nota || '').trim()};
     p.pagos.push(pago); guardar(); cerrarSheet(); render();
-    toast(calc(p).saldado ? 'Préstamo saldado' : 'Pago registrado');
+    toast(calc(p).saldado ? 'Préstamo saldado' : 'Pago guardado');
     if(accion === 'wa') whatsapp((cliente(p.clienteId) || {}).telefono, reciboTexto(p, pago));
   },
   negocio(f){
     const v = Object.fromEntries(new FormData(f));
     db.config.negocio = v.negocio.trim() || 'Préstamos RD'; db.config.telefono = v.telefono.trim();
-    guardar(); render(); toast('Datos guardados');
+    guardar(); render(); toast('Cambios guardados');
   }
 };
 
@@ -894,9 +1026,9 @@ document.addEventListener('change', e => {
     e.target.value = '';
     let d;
     try { d = normalizar(JSON.parse(rd.result)); } catch(err){ toast('Ese archivo no es una copia de seguridad válida'); return; }
-    confirmar('Restaurar copia', 'Los datos actuales se reemplazarán por los del archivo: ' + d.clientes.length + ' clientes y ' + d.prestamos.length + ' préstamos.', 'Restaurar', () => {
+    confirmar('Restaurar copia', 'Lo que hay en este teléfono se reemplazará por la copia: ' + d.clientes.length + ' clientes y ' + d.prestamos.length + ' préstamos.', 'Restaurar copia', () => {
       db = d; guardar(); ui.stack = [{tab: 'inicio'}]; render(); toast('Copia restaurada');
-    });
+    }, '', true);
   };
   rd.readAsText(file);
 });
@@ -905,8 +1037,8 @@ function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on
 
 /* ================= Inicio ================= */
 $('#btnBack').innerHTML = ico('back');
-$('#tabs').innerHTML = [['inicio', 'home', 'Inicio'], ['cobros', 'cal', 'Cobros'], ['prestamos', 'cash', 'Préstamos'], ['clientes', 'users', 'Clientes'], ['mas', 'more', 'Más']]
-  .map(([t, i, l]) => `<button data-action="tab" data-tab="${t}">${ico(i)}<span>${l}</span></button>`).join('');
+$('#tabs').innerHTML = [['inicio', 'home', 'Inicio'], ['cobros', 'ruta', 'Cobros'], ['prestamos', 'libreta', 'Préstamos'], ['clientes', 'users', 'Clientes'], ['mas', 'ajustes', 'Ajustes']]
+  .map(([t, i, l]) => `<button data-action="tab" data-tab="${t}"><span class="pill">${ico(i)}</span><span>${l}</span></button>`).join('');
 if(nativo){
   const App = plug('App');
   App.addListener('backButton', () => {
